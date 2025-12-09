@@ -1,6 +1,6 @@
 ---
 name: mystic-mirror-bmad-plan
-overview: Phase 0 BMAD plan for discovery, environment prep, docs, and MCP setup.
+overview: Phase 0/1 complete; Phase 2 focuses on context, insights, and resilience.
 todos:
   - id: repo-audit
     content: Verify repo scaffold, package.json/tsconfig, and git status
@@ -81,6 +81,31 @@ todos:
     status: completed
     dependencies:
       - polish-a11y
+  - id: context-builder-v2
+    content: Deepen context builder with recency weighting, redaction, fallbacks
+    status: pending
+    dependencies:
+      - qa-release
+  - id: history-journal-upgrade
+    content: Filters, linking, and revisit loops across readings and journals
+    status: pending
+    dependencies:
+      - context-builder-v2
+  - id: data-safety
+    content: Export/import/wipe flows plus Dexie schema versioning tests
+    status: pending
+    dependencies:
+      - qa-release
+  - id: ai-resilience
+    content: Gemini request guardrails (timeouts, retries, streaming UX)
+    status: pending
+    dependencies:
+      - qa-release
+  - id: insights-engagement
+    content: Theme detection, streak surfacing, and gentle daily prompts
+    status: pending
+    dependencies:
+      - history-journal-upgrade
 ---
 
 # Phase 0 BMAD Plan — Discovery & Preparation
@@ -156,3 +181,35 @@ todos:
 7) Engagement surfaces (streaks/stats/reminders/revisit). — `engagement`
 8) Polish: a11y, perf/animation tuning, skeleton/empty states. — `polish-a11y`
 9) QA: unit/smoke tests, manual checklist, README/docs updates. — `qa-release`
+
+# Phase 2 BMAD Plan — Context System & Insights
+
+## Brief (Objectives & Success)
+
+- Deepen personalization by enriching the context builder with recency weighting, theme hints, and safe fallbacks when data is sparse.
+- Make reading history and journal browsing more actionable via filters, linking, and revisit prompts.
+- Add data safety controls: export/import, wipe/reset, and Dexie schema versioning for future migrations.
+- Harden AI flows with rate limits, retries, streaming UI, and redaction of sensitive snippets before sending to Gemini.
+- Success: interpretations consistently reference meaningful user context; users can manage their data safely; AI calls are resilient; engagement signals surface gently without nagging.
+
+## Map (Scope, Inputs, Constraints)
+
+- Activities: context aggregation upgrade, journaling/history UX improvements, insights/streak surfacing, data control flows, Gemini resilience/limits, supporting tests.
+- Inputs: existing `useContextBlock`, Dexie tables, Gemini prompt template, store schemas, UI shell, `ReadingHistory`/`JournalList` components.
+- Constraints: offline-first; no cloud sync unless explicitly enabled; maintain performance (no jank); keep `VITE_GEMINI_API_KEY` in env; preserve accessibility and privacy (no external logging of user content).
+
+## Architect (Decisions & Shapes)
+
+- Context builder: recency-weighted selection, dedupe overlapping themes, truncate and redact sensitive text, include spread/question metadata, and return structured blocks for Gemini.
+- Data safety: Dexie version bump with migration guards; JSON export/import flows; "reset data" path with confirmation; ensure journal/reading links stay intact post-import.
+- UX: filters by tag/mood/date; quick navigation between readings and linked journals; revisit CTA on history cards; streak and theme chips on home/engagement surfaces.
+- AI resilience: central request helper with timeout/cancel/backoff; streaming UI with partial responses; fallback copy when Gemini unavailable; token budget guardrails.
+- Testing: unit tests for context builder selection/truncation; integration smoke for export/import/wipe flows; regression checks for reading/journal linking.
+
+## Deliver (Execution Steps)
+
+1) Context builder v2: weighted selection, truncation/redaction, structured context string, unit tests. — `context-builder-v2`
+2) History + journal upgrades: filters, link navigation, revisit prompts, empty/skeleton states. — `history-journal-upgrade`
+3) Data safety: Dexie version/migration, export/import/wipe flows with confirmations and documentation touchpoints. — `data-safety`
+4) AI resilience: request helper with timeout/backoff, streaming UI states, offline/failed-request fallbacks. — `ai-resilience`
+5) Insights & engagement: surface streaks/theme hints and optional daily prompt nudges; ensure toggles in settings. — `insights-engagement`
